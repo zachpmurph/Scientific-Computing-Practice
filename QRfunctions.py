@@ -2,6 +2,7 @@ import numpy as np
 
 tol = 0.0001
 A = np.array([[1, 0], [1, 1], [1, 2]])
+b = (6, 0, 0)
 y = (2*np.sqrt(3), -3 * np.sqrt(2))
 
 #solves A = QR for Q and R where Q is a matrix with orthonormal vectors that covers the same column space as A and R is square vector to convert it. 
@@ -43,7 +44,14 @@ def back_substitute(R, y):
         x[i] = xval
     return x
 
-Q, R = gram_schmidt(A)
-x = back_substitute(R, y)
-print(x)
+def lstsq_qr(A, b):
+    Q, R = gram_schmidt(A)
+    v = Q.T @ b
+    x = back_substitute(R, v)
+    return x
+
+def lstsq_normal(A, b):
+    M = A.T @ A
+    v = A.T @ b
+    return np.linalg.solve(M, v)
 
