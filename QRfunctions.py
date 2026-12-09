@@ -4,6 +4,7 @@ tol = 0.0001
 A = np.array([[1, 0], [1, 1], [1, 2]])
 y = (2*np.sqrt(3), -3 * np.sqrt(2))
 
+#solves A = QR for Q and R where Q is a matrix with orthonormal vectors that covers the same column space as A and R is square vector to convert it. 
 def gram_schmidt(A):
     numcols = A.shape[1]
     Q = np.zeros(A.shape)
@@ -29,16 +30,16 @@ def gram_schmidt(A):
     return Q, R
 
 
+#solves Ax = y for x
 def back_substitute(R, y): 
     size = R.shape[0]
     x = np.zeros(size)
     for i in range(size-1, -1, -1):
         xval = y[i]
-        j = size - 1
-        while (i != j):
-            xval -= R[i][j] * x[j]
-            j -= 1
-        xval /= R[i, j]
+        arr = R[i, i+1:] * x[i + 1:]
+        net = np.sum(arr)
+        xval -= net
+        xval /= R[i, i]
         x[i] = xval
     return x
 
