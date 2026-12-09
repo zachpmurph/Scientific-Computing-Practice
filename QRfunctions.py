@@ -1,5 +1,7 @@
 import numpy as np
 
+tol = 0.0001
+
 def gram_schmidt(A):
     numcols = A.shape[1]
     Q = np.zeros(A.shape)
@@ -12,6 +14,9 @@ def gram_schmidt(A):
             c[j] = Q[:, j] @ an
         en = an - Q @ c
         length_en = np.linalg.norm(en)
+        length_an = np.linalg.norm(an)
+        if length_en <= tol * length_an:
+            raise ValueError("Matrix is linearlly dependent")
         qn = en * (1 / length_en)
         Q[:, i] = qn
 
@@ -21,7 +26,7 @@ def gram_schmidt(A):
 
     return Q, R
 
-A = np.array([[1, 1], [1, 0], [0, 1]])
+A = np.array([[1, 2], [1, 2], [1, 2]])
 Q, R = gram_schmidt(A)
 
 
