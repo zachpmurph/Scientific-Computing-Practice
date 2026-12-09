@@ -1,6 +1,8 @@
 import numpy as np
 
 tol = 0.0001
+A = np.array([[1, 0], [1, 1], [1, 2]])
+y = (2*np.sqrt(3), -3 * np.sqrt(2))
 
 def gram_schmidt(A):
     numcols = A.shape[1]
@@ -26,15 +28,21 @@ def gram_schmidt(A):
 
     return Q, R
 
-A = np.array([[1, 2], [1, 2], [1, 2]])
+
+def back_substitute(R, y): 
+    size = R.shape[0]
+    x = np.zeros(size)
+    for i in range(size-1, -1, -1):
+        xval = y[i]
+        j = size - 1
+        while (i != j):
+            xval -= R[i][j] * x[j]
+            j -= 1
+        xval /= R[i, j]
+        x[i] = xval
+    return x
+
 Q, R = gram_schmidt(A)
+x = back_substitute(R, y)
+print(x)
 
-
-def check(A, R, Q):
-    print("A = QR")
-    print(A)
-    print(Q @ R)
-    print("QtQ = I")
-    print(Q.T @ Q)
-
-check(A, R, Q)
