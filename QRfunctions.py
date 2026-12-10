@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-tol = 0.0001
+tol = 1e-10
 
 t = np.linspace(0, 1, 50)
 tests = []
@@ -11,7 +11,6 @@ for k in range(2, 15):
     b = A @ x_true
     tests.append((k, A, b, x_true))
 
-print(tests)
 
 #solves A = QR for Q and R where Q is a matrix with orthonormal vectors that covers the same column space as A and R is square vector to convert it. 
 def gram_schmidt(A):
@@ -109,3 +108,35 @@ ax1.legend()
 ax2.legend()
 plt.savefig('QR vs SVD vs Normal LstSq')
 '''
+
+def plot_lstsq_methods(tests):
+    y1 = np.zeros(13)
+    y2 = np.zeros(13)
+    y3 = np.zeros(13)
+    y4 = np.zeros(13)
+    kA = np.zeros(13)
+
+    for k, A, b, x_true in tests:
+        val1 = np.linalg.norm(lstsq_normal(A, b) - x_true) / np.linalg.norm(x_true)
+        val2 = np.linalg.norm(lstsq_qr(A, b) - x_true) / np.linalg.norm(x_true)
+        val3 = np.linalg.norm(lstsq_svd(A, b) - x_true) / np.linalg.norm(x_true)
+        val4 = np.linalg.norm(lstsq_gram_schmidt(A, b) - x_true) / np.linalg.norm(x_true)
+
+        kA[k - 2] = np.linalg.cond(A)
+        y1[k-2] = val1
+        y2[k-2] = val2
+        y3[k-2] = val3
+        y4[k - 2] = val4
+
+    fig1, ax1 = plt.subplots()
+    ax1.set_title("Normal/QR/SVD Least Square Comparison")
+    ax1.set_ylabel("Relative Error")
+    ax1.set_xlabel("Condition Number")
+    ax1.loglog(kA, y1, 'o', label = 'normal')
+    ax1.loglog(kA, y2, 'o', label = 'qr')  
+    ax1.loglog(kA, y3, 'o', label = 'svd')
+    ax1.loglog(kA, y4, 'o', label = 'gram_schmidt')
+    ax1.legend()
+    fig1.savefig("Least Squares Comparison")
+
+plot_lstsq_methods(tests)
