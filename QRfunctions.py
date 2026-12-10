@@ -1,8 +1,10 @@
 import numpy as np
+import matplotlib.pyplot as plt
 
 tol = 0.0001
-A = np.array([[1, 0], [1, 1], [1, 2]])
-b = (6, 0, 0)
+#trying to fit to 3x - 4
+A = np.array([[1, -2], [1, -1], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10], [1, 11]])
+b = np.array([-12, -5, -2, -2, 0, 4, 9, 13, 11, 15, 29, 26, 28, 30], dtype = float)
 y = (2*np.sqrt(3), -3 * np.sqrt(2))
 
 #solves A = QR for Q and R where Q is a matrix with orthonormal vectors that covers the same column space as A and R is square vector to convert it. 
@@ -44,14 +46,38 @@ def back_substitute(R, y):
         x[i] = xval
     return x
 
+#solves least squares using QR method
 def lstsq_qr(A, b):
     Q, R = gram_schmidt(A)
     v = Q.T @ b
     x = back_substitute(R, v)
     return x
 
+#solves least squares using normal brute method
 def lstsq_normal(A, b):
     M = A.T @ A
     v = A.T @ b
     return np.linalg.solve(M, v)
 
+val1 = lstsq_qr(A, b)
+val2 = lstsq_normal(A, b)
+x = np.linspace(-3, 12, 1000)
+e1 = b - A @ val1
+e2 = b - A @ val2
+
+fig1, (ax1, ax2) = plt.subplots(2, 1)
+ax1.scatter(A[:, 1], b)
+ax1.plot(x, val1[0] + val1[1] * x, label = 'QR method')
+ax1.set_title('QR vs Normal method')
+ax1.plot(x, val2[0] + val2[1] * x, label = 'Normal method')
+ax2.set_title('Error comparison')
+ax2.set_xlabel('t')
+ax1.set_ylabel('y')
+ax2.set_ylabel('error')
+ax2.scatter(A[:, 1], e1, label = "QR method")
+ax2.scatter(A[:, 1], e2, label = 'Normal method')
+ax2.plot(x, x*0)
+plt.tight_layout()
+ax1.legend()
+ax2.legend()
+plt.savefig('QR vs Normal LstSq')
