@@ -2,10 +2,16 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 tol = 0.0001
-#trying to fit to 3x - 4
-A = np.array([[1, -2], [1, -1], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10], [1, 11]])
-b = np.array([-12, -5, -2, -2, 0, 4, 9, 13, 11, 15, 29, 26, 28, 30], dtype = float)
-y = (2*np.sqrt(3), -3 * np.sqrt(2))
+
+t = np.linspace(0, 1, 50)
+tests = []
+for k in range(2, 15):
+    A = np.vander(t, k + 1, increasing=True)   # columns t^0, t^1, ..., t^k
+    x_true = np.ones(k + 1)
+    b = A @ x_true
+    tests.append((k, A, b, x_true))
+
+print(tests)
 
 #solves A = QR for Q and R where Q is a matrix with orthonormal vectors that covers the same column space as A and R is square vector to convert it. 
 def gram_schmidt(A):
@@ -46,9 +52,17 @@ def back_substitute(R, y):
         x[i] = xval
     return x
 
-#solves least squares using QR method
-def lstsq_qr(A, b):
+#solves least squares using Gram-Schmidt QR decomposition that I made
+def lstsq_gram_schmidt(A, b):
     Q, R = gram_schmidt(A)
+    v = Q.T @ b
+    x = back_substitute(R, v)
+    return x
+
+
+#solves least squares using QR method from numpy
+def lstsq_qr(A, b):
+    Q, R = np.linalg.qr(A)
     v = Q.T @ b
     x = back_substitute(R, v)
     return x
@@ -61,12 +75,12 @@ def lstsq_normal(A, b):
 
 def lstsq_svd(A, b):
     U, s, Vt = np.linalg.svd(A, full_matrices = False)
-    s_inverse = 1 / s
-    S = np.diag(s_inverse)
+    S = np.diag(1 / s)
     x = Vt.T @ S @ U.T @ b
     return x
 
-val1 = lstsq_qr(A, b)
+'''
+val1 = lstsq_gram_schmidt(A, b)
 val2 = lstsq_normal(A, b)
 val3 = lstsq_svd(A, b)
 x = np.linspace(-3, 12, 1000)
@@ -94,3 +108,4 @@ plt.tight_layout()
 ax1.legend()
 ax2.legend()
 plt.savefig('QR vs SVD vs Normal LstSq')
+'''
