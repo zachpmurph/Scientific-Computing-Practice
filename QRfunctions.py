@@ -59,25 +59,38 @@ def lstsq_normal(A, b):
     v = A.T @ b
     return np.linalg.solve(M, v)
 
+def lstsq_svd(A, b):
+    U, s, Vt = np.linalg.svd(A, full_matrices = False)
+    s_inverse = 1 / s
+    S = np.diag(s_inverse)
+    x = Vt.T @ S @ U.T @ b
+    return x
+
 val1 = lstsq_qr(A, b)
 val2 = lstsq_normal(A, b)
+val3 = lstsq_svd(A, b)
 x = np.linspace(-3, 12, 1000)
 e1 = b - A @ val1
 e2 = b - A @ val2
+e3 = b - A @ val3 
 
 fig1, (ax1, ax2) = plt.subplots(2, 1)
 ax1.scatter(A[:, 1], b)
 ax1.plot(x, val1[0] + val1[1] * x, label = 'QR method')
-ax1.set_title('QR vs Normal method')
+ax1.set_title('QR vs SVD vs Normal method')
 ax1.plot(x, val2[0] + val2[1] * x, label = 'Normal method')
+ax1.plot(x, val3[0] + val3[1] * x, label = 'SVD method')
+
+
 ax2.set_title('Error comparison')
 ax2.set_xlabel('t')
 ax1.set_ylabel('y')
 ax2.set_ylabel('error')
 ax2.scatter(A[:, 1], e1, label = "QR method")
 ax2.scatter(A[:, 1], e2, label = 'Normal method')
+ax2.scatter(A[:, 1], e3, label = 'SVD method')
 ax2.plot(x, x*0)
 plt.tight_layout()
 ax1.legend()
 ax2.legend()
-plt.savefig('QR vs Normal LstSq')
+plt.savefig('QR vs SVD vs Normal LstSq')
